@@ -50,6 +50,7 @@ per-board no-b0 sysbuild) is tracked in the migration plan.
 
 | # | Commit | Files | Category | Why |
 |---|--------|-------|----------|-----|
+| 3 | _(pending)_ | `app/sysbuild-elock.conf`<br>`app/secrets/.gitignore` | eLock sysbuild | No-b0 (`SECURE_BOOT_APPCORE=n`) + eLock signing key, selected via `-DSB_EXTRA_CONF_FILE=sysbuild-elock.conf` (follows upstream `sysbuild-softbank.conf` precedent). Keeps upstream `sysbuild.conf` untouched. Signing key (`secrets/sign_key.pem`, gitignored) is the same ECDSA P-256 key as deployed g7_modem — verified fingerprint match → FOTA validates on the old bootloader. |
 | 2 | `d16373e` | `zephyr/module.yml` | eLock — **upstream-file mod** | Add `board_root: .` so Zephyr discovers the out-of-tree `boards/elock/g7_modem/`. Only upstream-maintained file we modify in the board stack — **watch for conflicts on baseline bump.** |
 | 1 | `6774321` | `boards/elock/g7_modem/*`<br>`app/boards/elock_g7_modem_nrf9160_ns.overlay`<br>`app/sysbuild/mcuboot/boards/elock_g7_modem_nrf9160.conf` | eLock board support (DTS) | nRF9160 board on the DTS-partition baseline. Includes `nordic/nrf91xx_partition.dtsi` for the standard layout, app overlay narrows slot secure/NS split and defines modem IPC SRAM nodes, no b0 (MCUboot@0x0). Flash boundaries (slot0@0x10000, slot1@0x80000) kept bit-identical for FOTA compat with deployed 1.1.6/2.0.0. All new files we own. |
 
