@@ -11,6 +11,16 @@
 #include <zephyr/drivers/gpio.h>
 #include <hal/nrf_regulators.h>
 #include <zephyr/sys/reboot.h>
+#if defined(CONFIG_SM_EXTERNAL_XTAL)
+/* ext_xtal_control() uses z_nrf_clock_control_get_onoff() and the
+ * onoff_request / sys_notify_* APIs but upstream ships without the
+ * matching includes (the default prj.conf disables SM_EXTERNAL_XTAL, so
+ * the build only breaks once it is turned on — as eLock does to stabilise
+ * the UARTE clock at 460800 baud). TODO: upstream PR.
+ */
+#include <zephyr/drivers/clock_control/nrf_clock_control.h>
+#include <zephyr/sys/onoff.h>
+#endif
 #include "sm_at_host.h"
 #include "sm_defines.h"
 #include "sm_util.h"
