@@ -29,6 +29,29 @@
 		 * Partition Manager involved.
 		 */
 		nordic,pm-ext-flash = &ext_flash;
+
+		/* Backing partition for full-modem-FOTA (AT#XFOTA=3). Defined
+		 * unconditionally; only consumed when SM_FULL_FOTA / FMFU_FDEV
+		 * is built in (overlay-full-fota.conf).
+		 */
+		nordic,fmfu_storage_partition = &fmfu_storage_partition;
+	};
+};
+
+/* Full-modem-FOTA staging area on the external SPI NOR (8 MB). The whole
+ * chip backs the fmfu image; the application never stores anything else
+ * there. Only used when SM_FULL_FOTA is built in.
+ */
+&ext_flash {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		fmfu_storage_partition: partition@0 {
+			label = "fmfu-storage";
+			reg = <0x0 0x800000>;
+		};
 	};
 };
 
