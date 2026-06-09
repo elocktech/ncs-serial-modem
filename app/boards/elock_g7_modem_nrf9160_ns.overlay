@@ -22,6 +22,13 @@
 		 * GPIO indicator (sm_g7_indicator.c), not DTR/RI.
 		 */
 		ncs,sm-uart = &uart0;
+
+		/* External SPI NOR. Named alias used by sm_at_extflash.c
+		 * (AT#XEXTFLASH) and, when full-modem-FOTA is enabled, as the
+		 * fmfu storage backing device. Just a chosen reference — no
+		 * Partition Manager involved.
+		 */
+		nordic,pm-ext-flash = &ext_flash;
 	};
 };
 

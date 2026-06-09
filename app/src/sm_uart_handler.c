@@ -434,6 +434,31 @@ int sm_uart_handler_disable(void)
 	return 0;
 }
 
+int sm_uart_handler_reconfigure(const struct uart_config *cfg)
+{
+	int err;
+
+	err = modem_pipe_close(&sm_pipe.pipe, K_SECONDS(1));
+	if (err) {
+		LOG_ERR("modem_pipe_close: %d", err);
+		return err;
+	}
+
+	err = uart_configure(sm_uart_dev, cfg);
+	if (err) {
+		LOG_ERR("uart_configure: %d", err);
+		return err;
+	}
+
+	err = modem_pipe_open(&sm_pipe.pipe, K_SECONDS(1));
+	if (err) {
+		LOG_ERR("modem_pipe_open: %d", err);
+		return err;
+	}
+
+	return 0;
+}
+
 static int pipe_open(void *data)
 {
 	int ret;

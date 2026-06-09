@@ -14,6 +14,7 @@
  */
 #include "sm_trap_macros.h"
 #include <zephyr/device.h>
+#include <zephyr/drivers/uart.h>
 #include <zephyr/modem/pipe.h>
 
 #define UART_RX_MARGIN_MS	10
@@ -34,6 +35,20 @@ typedef int (*sm_pipe_tx_t)(const uint8_t *data, size_t len, bool urc);
  * @retval Pointer to the UART modem_pipe, or NULL if not initialized.
  */
 struct modem_pipe *sm_uart_pipe_get(void);
+
+/**
+ * @brief Reconfigure the UART (baudrate, flow control, framing) at runtime.
+ *
+ * Closes the modem pipe, applies @p cfg via uart_configure(), reopens the
+ * modem pipe. Mirrors the sequence in handle_at_ipr so out-of-file AT command
+ * handlers (AT+IFC) can switch UART parameters without leaving the modem_pipe
+ * state out of sync.
+ *
+ * @param cfg New UART configuration to apply.
+ *
+ * @retval 0 on success, negative errno on failure.
+ */
+int sm_uart_handler_reconfigure(const struct uart_config *cfg);
 
 /** @} */
 
