@@ -13,3 +13,6 @@ build:
     # Path to the folder containing additional devicetree source files. The
     # `.` is the root of this repository.
     dts_root: .
+    # Path to the folder containing out-of-tree boards (boards/elock/g7_modem).
+    # Required so Zephyr discovers the eLock board shipped with this repo.
+    board_root: .
