@@ -35,6 +35,16 @@
 		 * is built in (overlay-full-fota.conf).
 		 */
 		nordic,fmfu_storage_partition = &fmfu_storage_partition;
+
+		/* The default nrf91xx_partition.dtsi labels the whole 0xf8000
+		 * region "storage", which the settings NVS backend would use by
+		 * default. We split it (below) into app settings + LwM2M carrier
+		 * storage, so point settings explicitly at the settings sub-
+		 * partition. The carrier chosen is consumed only when
+		 * LWM2M_CARRIER is built (overlay-carrier.conf).
+		 */
+		zephyr,settings-partition = &settings_storage_partition;
+		nordic,lwm2m-carrier-partition = &lwm2m_carrier_partition;
 	};
 };
 
@@ -52,6 +62,31 @@
 			label = "fmfu-storage";
 			reg = <0x0 0x800000>;
 		};
+	};
+};
+
+/* Split the 32 kB "storage" region (0xf8000-0x100000) into app settings
+ * (16 kB) and LwM2M carrier storage (16 kB). The region stays in the same
+ * place — it is internal NVS, not part of any FOTA-swapped image.
+ */
+&storage_partition {
+	compatible = "zephyr,mapped-partition";
+	label = "storage";
+	reg = <0x000f8000 0x8000>;
+	ranges = <0x0 0x000f8000 0x8000>;
+	#address-cells = <1>;
+	#size-cells = <1>;
+
+	settings_storage_partition: partition@0 {
+		compatible = "zephyr,mapped-partition";
+		label = "settings-storage";
+		reg = <0x00000000 0x4000>;
+	};
+
+	lwm2m_carrier_partition: partition@4000 {
+		compatible = "zephyr,mapped-partition";
+		label = "lwm2m-carrier";
+		reg = <0x00004000 0x4000>;
 	};
 };
 
