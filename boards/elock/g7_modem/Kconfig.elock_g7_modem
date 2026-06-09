@@ -1,0 +1,5 @@
+# Copyright (c) 2018-2020 Nordic Semiconductor ASA
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_ELOCK_G7_MODEM
+	select SOC_NRF9160_SICA

@@ -1,0 +1,59 @@
+/*
+ * Copyright (c) 2022 Nordic Semiconductor
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+&pinctrl {
+	uart0_default: uart0_default {
+		/* TX — output, no bias needed (UARTE drives it). */
+		group1 {
+			psels = <NRF_PSEL(UART_TX, 0, 13)>;
+		};
+		/* RX + CTS — inputs, idle high so pull-up keeps a clean line
+		 * if the host TX or host RTS goes high-Z momentarily.
+		 */
+		group2 {
+			psels = <NRF_PSEL(UART_RX, 0, 14)>,
+				<NRF_PSEL(UART_CTS, 0, 15)>;
+			bias-pull-up;
+		};
+		/* RTS — output. With hw-flow-control enabled (runtime, via
+		 * AT+IFC=2,2) UARTE actively drives this pin. With flow control
+		 * disabled (boot default and AT+IFC=0,0) UARTE leaves it
+		 * undriven, so the bias-pull-down keeps it LOW = "modem ready,
+		 * host may transmit" — the safe state for the host's CTS.
+		 */
+		group3 {
+			psels = <NRF_PSEL(UART_RTS, 0, 16)>;
+			bias-pull-down;
+		};
+	};
+
+	uart0_sleep: uart0_sleep {
+		group1 {
+			psels = <NRF_PSEL(UART_TX, 0, 13)>,
+					<NRF_PSEL(UART_RX, 0, 14)>,
+					<NRF_PSEL(UART_RTS, 0, 16)>,
+					<NRF_PSEL(UART_CTS, 0, 15)>;
+			low-power-enable;
+		};
+	};
+
+	spi3_default: spi3_default {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 0, 21)>,
+				<NRF_PSEL(SPIM_MISO, 0, 24)>,
+				<NRF_PSEL(SPIM_MOSI, 0, 20)>;
+			nordic,drive-mode = <NRF_DRIVE_H0H1>;
+		};
+	};
+
+	spi3_sleep: spi3_sleep {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 0, 21)>,
+				<NRF_PSEL(SPIM_MISO, 0, 24)>,
+				<NRF_PSEL(SPIM_MOSI, 0, 20)>;
+			low-power-enable;
+		};
+	};
+};

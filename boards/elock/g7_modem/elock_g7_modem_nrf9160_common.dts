@@ -1,0 +1,98 @@
+/*
+ * Copyright (c) 2018-2020 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+#include "elock_g7_modem_nrf9160_common-pinctrl.dtsi"
+
+/ {
+	model = "eLock G7 Modem NRF9160";
+	compatible = "elock,g7-modem-nrf9160";
+
+	chosen {
+		zephyr,console = &uart0;
+		zephyr,shell-uart = &uart0;
+		zephyr,uart-mcumgr = &uart0;
+		/* ncs,sm-uart and nordic,pm-ext-flash are set by the app overlay
+		 * (see app/boards/elock_g7_modem_nrf9160_ns.overlay).
+		 */
+	};
+};
+
+&gpiote {
+	status = "okay";
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+&uart0 {
+	status = "okay";
+	/* Boot at 3GPP factory default (115200 NONE). Host upgrades the link
+	 * runtime via AT+IFC=2,2 + AT+IPR=,460800 once it's confirmed the modem
+	 * firmware is alive. RTS/CTS pins stay assigned to UARTE in pinctrl
+	 * so the runtime switch only flips the flow_ctrl flag — no pinctrl
+	 * gymnastics required.
+	 */
+	current-speed = <115200>;
+	pinctrl-0 = <&uart0_default>;
+	pinctrl-1 = <&uart0_sleep>;
+	pinctrl-names = "default", "sleep";
+	/* hw-flow-control: deliberately absent — runtime via AT+IFC. */
+};
+
+
+&spi3 {
+	compatible = "nordic,nrf-spim";
+	status = "okay";
+	cs-gpios = <&gpio0 23 GPIO_ACTIVE_LOW>;
+	pinctrl-0 = <&spi3_default>;
+	pinctrl-1 = <&spi3_sleep>;
+	pinctrl-names = "default", "sleep";
+
+	/* External 8 MB SPI NOR flash. Three drop-in compatible chips are
+	 * accepted on this PCB:
+	 *   - Winbond  W25Q64JV     (jedec-id ef 40 17)
+	 *   - Boya     BY25Q64ESSIG (jedec-id 68 40 17)
+	 *   - Adesto   AT25SF641B   (jedec-id 1f 32 17)
+	 *
+	 * All three are JESD216-SFDP compliant with matching DPD timings,
+	 * so we omit `jedec-id` entirely and let CONFIG_SPI_NOR_SFDP_RUNTIME
+	 * discover chip-specific parameters at boot.
+	 */
+	ext_flash: ext-flash@0 {
+		compatible = "jedec,spi-nor";
+		status = "okay";
+		reg = <0>;
+		spi-max-frequency = <8000000>;
+		wp-gpios = < &gpio0 25 GPIO_ACTIVE_LOW >;
+		hold-gpios = < &gpio0 22 GPIO_ACTIVE_LOW >;
+		size = <0x4000000>;
+		has-dpd;
+		t-enter-dpd = <3000>;
+		t-exit-dpd = <40000>;
+	};
+};
+
+
+&timer0 {
+	status = "okay";
+};
+
+&timer1 {
+	status = "okay";
+};
+
+&timer2 {
+	status = "okay";
+};
+
+/* Default nRF91 flash + SRAM partitioning (mcuboot@0x0, slot0@0x10000,
+ * slot1@0x80000, storage@0xf8000). The app overlay
+ * (app/boards/elock_g7_modem_nrf9160_ns.overlay) narrows the secure/NS
+ * split inside each slot and adds the modem-library IPC SRAM nodes. No b0:
+ * boot_partition stays at 0x0 to keep FOTA compatibility with deployed
+ * MCUboot.
+ */
+#include <nordic/nrf91xx_partition.dtsi>

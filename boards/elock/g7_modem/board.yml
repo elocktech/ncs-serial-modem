@@ -1,0 +1,8 @@
+board:
+  name: elock_g7_modem
+  full_name: eLock G7 Modem
+  vendor: elock
+  socs:
+  - name: nrf9160
+    variants:
+    - name: 'ns'
