@@ -1,0 +1,18 @@
+# git-crypt encrypted files.
+#
+# Files matching the patterns below are stored ENCRYPTED in the
+# repository (AES-256-CTR via git-crypt). After cloning, run
+# `git-crypt unlock <path-to-master-key>` to make them readable
+# in the working tree. The master key is distributed via the
+# eLock Vaultwarden Org → Firmware Signing collection.
+#
+# To verify a file is properly encrypted in the repo blob:
+#   git show HEAD:app/secrets/sign_key.pem | xxd | head -1
+#   # First bytes should read "GITCRYPT" (0x47 0x49 0x54 0x43 ...)
+#
+# Anything that LOOKS like a plaintext key (lots of base64, "-----BEGIN
+# ... PRIVATE KEY-----", etc.) is a serious problem — leak.
+
+app/secrets/*.pem    filter=git-crypt diff=git-crypt
+app/secrets/*.key    filter=git-crypt diff=git-crypt
+app/secrets/*.der    filter=git-crypt diff=git-crypt
