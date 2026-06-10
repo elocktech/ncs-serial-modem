@@ -18,8 +18,11 @@
 
 / {
 	chosen {
-		/* SM uses uart0 directly. Host detects modem presence via a static
-		 * GPIO indicator (sm_g7_indicator.c), not DTR/RI.
+		/* SM talks to the host directly over uart0. DTR/RI (nordic,dtr-uart)
+		 * is intentionally not wired up yet — it suspends the UART on the
+		 * DTR line, which the host does not yet drive. sm_g7_pintest.c
+		 * instead holds the indicate pin (P0.18) high as the "modem alive"
+		 * signal the host samples at boot.
 		 */
 		ncs,sm-uart = &uart0;
 
@@ -45,6 +48,31 @@
 		 */
 		zephyr,settings-partition = &settings_storage_partition;
 		nordic,lwm2m-carrier-partition = &lwm2m_carrier_partition;
+	};
+};
+
+/ {
+	zephyr,user {
+		/* Boot pin self-test (sm_g7_pintest.c) drives both modem->host
+		 * lines so a jig/scope can verify them:
+		 *   rts-test-gpios = UART RTS (P0.16). UARTE owns this pin via
+		 *     pinctrl; the test disconnects it from UARTE, drives it, then
+		 *     hands it back.
+		 *   indicate-gpios = P0.18, ACTIVE_LOW like the host indicate pin;
+		 *     pulsed low, then held high (inactive) as the "modem alive"
+		 *     signal the host samples at boot. */
+		rts-test-gpios = <&gpio0 16 GPIO_ACTIVE_HIGH>;
+		indicate-gpios = <&gpio0 18 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&gpio0 {
+	/* DTR (P0.17) is unused while DTR/RI is disabled; pull it up so the
+	 * line sits defined-high instead of floating. */
+	dtr_pullup: dtr-pullup {
+		gpio-hog;
+		gpios = <17 GPIO_PULL_UP>;
+		input;
 	};
 };
 

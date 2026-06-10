@@ -39,7 +39,7 @@ add_subdirectory_ifdef(CONFIG_SM_CARRIER src/lwm2m_carrier)
 
 # eLock G7 modem additions (additive — kept grouped so upstream merges are clean).
 target_sources(app PRIVATE src/sm_at_xslmver_alias.c)
-target_sources_ifdef(CONFIG_SM_G7_INDICATOR app PRIVATE src/sm_g7_indicator.c)
+target_sources_ifdef(CONFIG_SM_G7_PINTEST app PRIVATE src/sm_g7_pintest.c)
 target_sources_ifdef(CONFIG_SM_G7_EXTFLASH app PRIVATE src/sm_at_extflash.c)
 target_sources_ifdef(CONFIG_SM_G7_IFC app PRIVATE src/sm_at_ifc.c)
 

@@ -443,24 +443,16 @@ endif # UART_ASYNC_API
 # ----------------------------------------------------------------------------
 menu "eLock G7 modem"
 
-config SM_G7_INDICATOR
-	bool "g7: Drive an output GPIO HIGH after boot"
-	default n
+config SM_G7_PINTEST
+	bool "g7: Pulse RTS and RI at boot for a production pin self-test"
+	default y
 	depends on GPIO
 	help
-	  When enabled, the modem firmware drives a single GPIO pin HIGH after
-	  boot. The g7_ahb / g7_clcb host MCU samples this pin to verify that
-	  the modem firmware is alive. Independent of upstream SM ctrl-pin /
-	  DTR / RI logic. See app/src/sm_g7_indicator.c.
-
-config SM_G7_INDICATOR_GPIO_PIN
-	int "g7: Indicator GPIO pin number (on gpio0)"
-	depends on SM_G7_INDICATOR
-	range 0 31
-	default 18
-	help
-	  GPIO0 pin number to drive HIGH at boot. Must match the host's
-	  expectation. Historical default for the eLock G7 board: P0.18.
+	  At startup, briefly drives the modem RTS line (P0.16) high and the
+	  RI line (P0.18) low for 100 ms, then releases both, so a production
+	  jig or scope can verify both signal traces to the host. Runs before
+	  the nordic,dtr-uart driver claims the pins. Compiles to nothing on a
+	  board that does not define rts-test-gpios (zephyr,user) and ri-gpios.
 
 config SM_G7_EXTFLASH
 	bool "g7: AT#XEXTFLASH external flash status command"
