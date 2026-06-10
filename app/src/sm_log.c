@@ -146,11 +146,19 @@ static int sm_log_init(void)
 
 	const struct log_backend *log_be = log_backend_get_by_name("log_backend_uart");
 
-	if (log_be) {
-		LOG_DBG("Use AT#XLOG=1 to enable UART logging");
-		sm_log_flush();
-		log_backend_disable(log_be);
+	if (!log_be) {
+		/* No UART log backend (logs routed elsewhere, e.g. RTT). There is
+		 * nothing to disable and no reason to suspend the console UART —
+		 * on this board it is also the AT-command UART (ncs,sm-uart ==
+		 * zephyr,console) and must stay active. Suspending it would fail
+		 * (-EAGAIN, held by the AT host) and wrongly raise SM_SYNC_ERR_STR.
+		 */
+		return 0;
 	}
+
+	LOG_DBG("Use AT#XLOG=1 to enable UART logging");
+	sm_log_flush();
+	log_backend_disable(log_be);
 
 	/* Suspend the UART device that is shared by application log and modem trace */
 	int ret = uart_suspend();
